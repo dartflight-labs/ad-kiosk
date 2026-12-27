@@ -304,19 +304,33 @@ EOF
   install -d -o "$KIOSK_USER" -g "$(kiosk_group)" \
     "${home}/.config/libfm" \
     "${home}/.config/pcmanfm/default"
-  # single_click=1: one tap/click opens desktop icons (needed for touchscreens).
-  cat >"${home}/.config/libfm/libfm.conf" <<'EOF'
+  # Default is double-click. touch-osk sets TOUCH_OSK=1 and needs one tap.
+  local single_click=0
+  local conf
+  TOUCH_OSK=0
+  if [[ -d /etc/autodarts-runner.conf.d ]]; then
+    shopt -s nullglob
+    for conf in /etc/autodarts-runner.conf.d/*.conf; do
+      # shellcheck disable=SC1090
+      source "$conf" || true
+    done
+    shopt -u nullglob
+  fi
+  if [[ "${TOUCH_OSK:-0}" == 1 ]]; then
+    single_click=1
+  fi
+  cat >"${home}/.config/libfm/libfm.conf" <<EOF
 [config]
 quick_exec=1
-single_click=1
+single_click=${single_click}
 
 [ui]
 big_icon_size=88
 EOF
-  cat >"${home}/.config/pcmanfm/default/pcmanfm.conf" <<'EOF'
+  cat >"${home}/.config/pcmanfm/default/pcmanfm.conf" <<EOF
 [config]
 quick_exec=1
-single_click=1
+single_click=${single_click}
 EOF
   install -d -o "$KIOSK_USER" -g "$(kiosk_group)" "${home}/.config/gtk-3.0"
   cat >"${home}/.config/gtk-3.0/settings.ini" <<'EOF'

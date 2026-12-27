@@ -4,6 +4,11 @@ Documentation-only history for pages under [`wiki/`](https://github.com/dartflig
 
 When you change a wiki page, append a short entry here in the same PR. Merges to `main` that touch `wiki/**` are published to the GitHub Wiki by the `wiki-sync` Action.
 
+## 2026-12-27 — chromium-profiles quirk
+
+- [Quirks](Quirks) / [Desktop](Desktop): optional Chromium profile picker for a shared kiosk (Desktop **Switch profile**, Guest wiped after reboot)
+- [Desktop](Desktop): icons stay double-click unless `touch-osk` is enabled
+
 ## 2026-12-04 — touch-osk + board-lan catalog rows
 
 - [Quirks](Quirks): document `touch-osk` and `board-lan`

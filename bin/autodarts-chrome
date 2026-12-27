@@ -16,13 +16,16 @@ if [[ -f "$ENV_FILE" ]]; then
   fi
 fi
 
-PROFILE="${HOME}/.config/autodarts-kiosk-chromium"
+DEFAULT_PROFILE="${HOME}/.config/autodarts-kiosk-chromium"
+PROFILE="$DEFAULT_PROFILE"
 BOARD_URL="http://127.0.0.1:3180"
 RESTART=0
 READY_CHECK=0
 EXPLICIT_URL=0
 TARGET_URL="$PLAY_URL"
 CHROMIUM_SWIFTSHADER=0
+CHROMIUM_PROFILES=0
+PROFILES_HELPER=/usr/local/bin/autodarts-chromium-profiles
 
 # Quirk drop-ins (e.g. chromium-swiftshader → CHROMIUM_SWIFTSHADER=1).
 if [[ -d /etc/autodarts-runner.conf.d ]]; then
@@ -47,6 +50,61 @@ chromium_touch_flags=()
 if [[ "${TOUCH_OSK:-0}" == 1 ]]; then
   chromium_touch_flags=(--touch-events=enabled)
 fi
+
+# Chromium rewrites cmdline to spaces. Match the profile dir as a full flag
+# value so the default path is not a prefix of extra/guest dirs.
+profile_cmdline_pids() {
+  local pid flat needle="--user-data-dir=${PROFILE}"
+  while IFS= read -r pid; do
+    [[ -n "$pid" && -r "/proc/${pid}/cmdline" ]] || continue
+    flat="$(tr '\0' ' ' <"/proc/${pid}/cmdline" 2>/dev/null || true)"
+    if [[ "$flat" == *"${needle} "* || "$flat" == *"${needle}" ]]; then
+      printf '%s\n' "$pid"
+    fi
+  done < <(pgrep -f -- "$needle" || true)
+}
+
+profile_running() {
+  local pid
+  pid="$(profile_cmdline_pids | head -n 1 || true)"
+  [[ -n "$pid" ]]
+}
+
+kill_profile() {
+  local pid
+  while IFS= read -r pid; do
+    [[ -n "$pid" ]] || continue
+    kill "$pid" >/dev/null 2>&1 || true
+  done < <(profile_cmdline_pids)
+}
+
+kill_kiosk_chromiums() {
+  local saved="$PROFILE"
+  local dir
+  PROFILE="$DEFAULT_PROFILE"
+  kill_profile
+  PROFILE="${HOME}/.cache/autodarts-kiosk-chromium-guest"
+  kill_profile
+  shopt -s nullglob
+  for dir in "${HOME}/.config/autodarts-kiosk-chromium.d/"*; do
+    PROFILE="$dir"
+    kill_profile
+  done
+  shopt -u nullglob
+  PROFILE="$saved"
+}
+
+resolve_chromium_profile() {
+  local dir=""
+  PROFILE="$DEFAULT_PROFILE"
+  [[ "${CHROMIUM_PROFILES:-0}" == 1 ]] || return 0
+  [[ -x "$PROFILES_HELPER" ]] || return 0
+  "$PROFILES_HELPER" ensure-session >/dev/null 2>&1 || true
+  dir="$("$PROFILES_HELPER" active-dir 2>/dev/null || true)"
+  if [[ -n "$dir" && "$dir" == "${HOME}/"* ]]; then
+    PROFILE="$dir"
+  fi
+}
 
 board_ready() {
   local config="${HOME}/.config/autodarts/config.toml"
@@ -117,6 +175,8 @@ if [[ "$READY_CHECK" -eq 1 ]]; then
   exit $?
 fi
 
+resolve_chromium_profile
+
 if [[ "$EXPLICIT_URL" -eq 0 ]]; then
   if board_ready; then
     TARGET_URL="$PLAY_URL"
@@ -151,11 +211,11 @@ if [[ -z "$CHROME" ]]; then
 fi
 
 running=0
-if pgrep -f -- "--user-data-dir=${PROFILE}" >/dev/null 2>&1; then
+if profile_running; then
   running=1
 fi
 if [[ "$RESTART" -eq 1 ]]; then
-  pkill -f -- "--user-data-dir=${PROFILE}" >/dev/null 2>&1 || true
+  kill_kiosk_chromiums
   sleep 0.5
   running=0
 fi

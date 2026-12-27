@@ -18,10 +18,11 @@ fi
 rm -rf /var/lib/systemd/coredump/* /var/crash/* 2>/dev/null || true
 
 cache_limit=209715200
-shopt -s nullglob
-for home in /home/*; do
-  profile="${home}/.config/autodarts-kiosk-chromium"
-  [[ -d "$profile" ]] || continue
+
+trim_profile_caches() {
+  local profile="$1"
+  local dir bytes
+  [[ -d "$profile" ]] || return 0
   while IFS= read -r dir; do
     [[ -d "$dir" ]] || continue
     bytes="$(du -sb "$dir" 2>/dev/null | awk '{print $1}')"
@@ -31,5 +32,14 @@ for home in /home/*; do
       find "$dir" -mindepth 1 -delete || true
     fi
   done < <(find "$profile" -type d \( -name Cache -o -name 'Code Cache' -o -name GPUCache -o -name 'Media Cache' \) 2>/dev/null)
+}
+
+shopt -s nullglob
+for home in /home/*; do
+  trim_profile_caches "${home}/.config/autodarts-kiosk-chromium"
+  for profile in "${home}/.config/autodarts-kiosk-chromium.d/"*; do
+    trim_profile_caches "$profile"
+  done
+  trim_profile_caches "${home}/.cache/autodarts-kiosk-chromium-guest"
 done
 shopt -u nullglob

@@ -2,7 +2,7 @@
 
 [Home](Home) · [Settings](Settings) · [Quirks](Quirks)
 
-Closing Chrome leaves a small desktop: Play, Board, power actions, Tools, and any quirk-owned icons (for example Darts-Hub). A status bar sits along the bottom.
+Closing Chrome leaves a small desktop: Play, Board, power actions, Tools, and any quirk-owned icons (for example Darts-Hub). A status bar sits along the bottom. Desktop icons open on double-click; **touch-osk** switches them to a single tap.
 
 ## Shortcuts
 
@@ -15,6 +15,8 @@ Closing Chrome leaves a small desktop: Play, Board, power actions, Tools, and an
 | Restart / Shutdown | Power actions, no password |
 
 Quirk launchers may appear on the desktop via owned drop-ins — not in the short Openbox menu. That menu stays: Play, Settings, Chrome Restart, Restart, Shutdown.
+
+With **chromium-profiles** enabled, close Chrome and use Desktop **Switch profile** to change player. Cancel leaves the current Play session running. Boot asks who is playing (last used, 30s timeout). This is a community kiosk; Play itself is [play.autodarts.com](https://play.autodarts.com).
 
 German installs use Einstellungen, Chrome Neustarten, Diagnose, Neustarten, Herunterfahren for the localized names. Play, Board, and Tools keep those English names.
 
@@ -51,7 +53,7 @@ Root [`VERSION`](https://github.com/dartflight-labs/ad-kiosk/blob/main/VERSION) 
 
 Default `REPO_URL` is `https://github.com/dartflight-labs/ad-kiosk.git` (legacy `…/autodarts-desktop.git` is rewritten on update). Forks: `--repo-url` at setup/ISO or Settings → Config.
 
-Maintenance each boot: journal cap, log rotation, temp/crash cleanup, Chromium cache trim past 200 MB. Sign-in and calibration stay.
+Maintenance each boot: journal cap, log rotation, temp/crash cleanup, Chromium cache trim past 200 MB (including extra profile dirs when `chromium-profiles` is in use). Sign-in and calibration stay.
 
 ## Related
 
