@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 
 Format: `MAJOR.MINOR.PATCH / codename` — the codename is a short label for what the release is about.
 
+## 1.2.3 / chromium-profiles
+
+### Added
+
+- Soft hook for the **chromium-profiles** quirk: `autodarts-chrome` can open a per-player `--user-data-dir` when `CHROMIUM_PROFILES=1`; boot cache trim covers extra profile dirs
+
+### Fixed
+
+- Desktop icons stay double-click unless **touch-osk** is enabled (`TOUCH_OSK=1` → `single_click=1`)
+
 ## 1.2.2 / touch-osk-hooks
 
 ### Added

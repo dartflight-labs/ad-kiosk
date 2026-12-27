@@ -15,7 +15,8 @@ Quirks are **optional extras** — hardware helpers and community tools that are
 | `mt7601u` | MT7601U Wi-Fi firmware (`firmware-misc-nonfree`) | amd64, arm64 | Ethernet caveat if it is the only NIC |
 | `chromium-swiftshader` | Software WebGL2 (SwiftShader) for VMs / bad GPUs | amd64 | Restart Chrome after enable; not for Pi |
 | `board-lan` | Open board TCP 3180 on the LAN firewall | amd64, arm64 | For phones/PCs reaching the board page |
-| `touch-osk` | Touchscreens + Onboard OSK (tint2 **OSK** button) | amd64, arm64 | Reboot after enable; skips unclutter |
+| `touch-osk` | Touchscreens + Onboard OSK (tint2 **OSK** button) | amd64, arm64 | Reboot after enable; single-tap desktop icons; skips unclutter |
+| `chromium-profiles` | Pick a Chromium profile so several Play logins can share one kiosk | amd64, arm64 | Desktop **Switch profile**; Guest cleared after reboot; needs a kiosk build with the `CHROMIUM_PROFILES` hook |
 
 Incompatible quirks are hidden in Settings / CLI list and **cannot** be enabled on the wrong CPU.
 
@@ -38,6 +39,7 @@ You can enable, disable, and remove quirks later without reinstalling the whole 
 
 - Enabled quirks are version-checked on Update / boot
 - Darts-Hub may add a desktop icon; keep the Openbox menu short — quirks use owned drop-ins
+- `chromium-profiles` adds Desktop **Switch profile**. Each profile keeps its own Play login, cookies, and cache. The board registration stays shared. Guest is wiped on the next boot. The original Default profile (`*`) cannot be deleted. Cancel on **Switch profile** leaves Chromium as it is.
 - Settings → Quirks shows catalog vs installed version and Enable/Disable/Remove
 
 ## Related
